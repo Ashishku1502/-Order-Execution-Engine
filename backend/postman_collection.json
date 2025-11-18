@@ -1,0 +1,196 @@
+{
+  "info": {
+    "name": "DEX Order Execution API",
+    "description": "API collection for testing DEX order execution with WebSocket streaming",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "wsUrl",
+      "value": "ws://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Check API and service health status"
+      }
+    },
+    {
+      "name": "Create Market Order - SOL to USDC",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set('orderId', response.orderId);",
+              "pm.test('Status code is 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Response has orderId', () => {",
+              "  pm.expect(response).to.have.property('orderId');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{$randomUUID}}\",\n  \"type\": \"market\",\n  \"tokenIn\": \"SOL\",\n  \"tokenOut\": \"USDC\",\n  \"amountIn\": 1.5,\n  \"slippage\": 0.01\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "execute"]
+        },
+        "description": "Create and execute a market order to swap SOL for USDC"
+      }
+    },
+    {
+      "name": "Create Market Order - SOL to USDT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.test('Status code is 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Response has orderId', () => {",
+              "  pm.expect(response).to.have.property('orderId');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{$randomUUID}}\",\n  \"type\": \"market\",\n  \"tokenIn\": \"SOL\",\n  \"tokenOut\": \"USDT\",\n  \"amountIn\": 2.0,\n  \"slippage\": 0.015\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "execute"]
+        },
+        "description": "Create and execute a market order to swap SOL for USDT"
+      }
+    },
+    {
+      "name": "Create Market Order - ETH to USDC",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const response = pm.response.json();",
+              "pm.test('Status code is 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Response has orderId', () => {",
+              "  pm.expect(response).to.have.property('orderId');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{$randomUUID}}\",\n  \"type\": \"market\",\n  \"tokenIn\": \"ETH\",\n  \"tokenOut\": \"USDC\",\n  \"amountIn\": 0.5,\n  \"slippage\": 0.02\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "execute"]
+        },
+        "description": "Create and execute a market order to swap ETH for USDC"
+      }
+    },
+    {
+      "name": "Get Order by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "{{orderId}}"]
+        },
+        "description": "Retrieve order details by order ID"
+      }
+    },
+    {
+      "name": "Get User Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{$randomUUID}}/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{$randomUUID}}", "orders"]
+        },
+        "description": "Retrieve all orders for a specific user"
+      }
+    },
+    {
+      "name": "WebSocket - Order Updates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{wsUrl}}/ws/order/{{orderId}}",
+          "host": ["{{wsUrl}}"],
+          "path": ["ws", "order", "{{orderId}}"]
+        },
+        "description": "WebSocket connection to receive real-time order lifecycle updates. \n\nInstructions:\n1. First, create an order using one of the POST endpoints above\n2. Copy the returned orderId\n3. Replace {{orderId}} in the URL with the actual order ID\n4. Open this request in Postman's WebSocket interface\n5. You will receive real-time updates as the order progresses through: pending → routing → building → submitted → confirmed/failed"
+      }
+    }
+  ]
+}
